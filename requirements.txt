@@ -1,0 +1,30 @@
+# Core runtime
+huggingface_hub>=0.20.0
+openai>=1.30.0
+google-genai>=0.5.0
+tqdm>=4.66.0
+
+# Scoring / analysis / plotting
+numpy>=1.26.0
+pandas>=2.1.0
+scipy>=1.11.0
+matplotlib>=3.8.0
+seaborn>=0.13.0
+
+# RAG adapters
+rank-bm25>=0.2.2
+hipporag>=2.0.0
+
+# External-memory adapters
+mem0ai>=0.1.0
+
+# Agentic-memory adapters
+mirix>=0.1.7
+
+# Notes:
+#   - `remem`, `agentic_memory` (AMem), SimpleMem and Mem-T are loaded via
+#     local sys.path (not distributed as PyPI packages). Install them from
+#     their source trees and point PYTHONPATH at the checkout before running
+#     the corresponding adapter in run_probes_universal.py.
+#   - mem0ai / mirix pull their own vector-store deps (qdrant-client, chromadb,
+#     etc.) transitively; no need to pin them here.
