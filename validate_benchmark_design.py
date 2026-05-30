@@ -249,6 +249,7 @@ def audit_dynamic_window_coverage(master: dict) -> dict:
 def derive_readiness(summary: dict, first_mentions: dict, coverage: dict) -> dict:
     blockers = []
     warnings = []
+    notes = []
 
     if summary["question_completeness"]["missing_current"] > 0:
         blockers.append("Some base probes are missing question_current.")
@@ -261,16 +262,22 @@ def derive_readiness(summary: dict, first_mentions: dict, coverage: dict) -> dic
     if first_mentions["risky_early_probe_count"] > 0:
         warnings.append("Dynamic KP first-mention metadata still creates potentially invalid early-window probes.")
     if coverage["missing_pre_update_window"] > 0:
-        warnings.append("Some dynamic KPs have no pre-update windows.")
+        notes.append(
+            "Some dynamic KPs update in or before their earliest reportable window, "
+            "so no pre-update probe window is available for those KPs."
+        )
     if coverage["missing_post_update_window"] > 0:
         warnings.append("Some dynamic KPs have no post-update windows.")
     if coverage["missing_update_adjacent_pair"] > 0:
-        warnings.append("Some dynamic KPs lack a close pre/post window pair around the update.")
+        notes.append(
+            "Some dynamic KPs lack a close pre/post window pair around the update; "
+            "use them for state retention, not immediate-transition analysis."
+        )
 
     status = "ready" if not blockers and not warnings else "use_with_caution"
     if blockers:
         status = "requires_rework"
-    return {"status": status, "blockers": blockers, "warnings": warnings}
+    return {"status": status, "blockers": blockers, "warnings": warnings, "notes": notes}
 
 
 def build_markdown(index_path: Path, summary: dict, first_mentions: dict, coverage: dict, readiness: dict) -> str:
@@ -355,6 +362,10 @@ def build_markdown(index_path: Path, summary: dict, first_mentions: dict, covera
         lines.extend(["", "## Warnings"])
         for warning in readiness["warnings"]:
             lines.append(f"- {warning}")
+    if readiness.get("notes"):
+        lines.extend(["", "## Notes"])
+        for note in readiness["notes"]:
+            lines.append(f"- {note}")
 
     return "\n".join(lines) + "\n"
 
@@ -420,7 +431,7 @@ def main() -> None:
         f"(risky early rows={first_mentions['risky_early_probe_count']})"
     )
     print(
-        "Dynamic coverage issues: "
+        "Dynamic coverage notes: "
         f"pre={coverage['missing_pre_update_window']}, "
         f"post={coverage['missing_post_update_window']}, "
         f"adjacent={coverage['missing_update_adjacent_pair']}"

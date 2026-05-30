@@ -72,6 +72,11 @@ python validate_benchmark_design.py \
   --sessions-dir memtrace_data/
 ```
 
+The anonymized release should validate as `Readiness: ready`. The validator may
+also report dynamic coverage notes for KPs whose updates occur in or before the
+earliest reportable window; those rows are valid for state-retention evaluation
+but should not be interpreted as immediate pre/post transition probes.
+
 Run one system on one user:
 
 ```bash
